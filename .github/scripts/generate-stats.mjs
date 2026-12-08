@@ -52,7 +52,7 @@ const fmtDate = (d) =>
 
 /* ── data ────────────────────────────────────────────────────────────────── */
 const QUERY = `
-query ($login: String!, $from: DateTime!) {
+query ($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     name
     createdAt
@@ -72,7 +72,7 @@ query ($login: String!, $from: DateTime!) {
         }
       }
     }
-    contributionsCollection(from: $from) {
+    contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
@@ -101,12 +101,18 @@ async function gql(query, variables) {
   return json.data;
 }
 
-/** GitHub only returns one year of contributions per query, so walk year by year. */
+/**
+ * GitHub only returns one year of contributions per query, so walk calendar
+ * year by calendar year: this year so far, then each earlier year. Every
+ * window is bounded at both ends, so none overlaps and no commit, PR or
+ * issue is counted twice in the totals.
+ */
 async function fetchAll() {
-  const first = await gql(QUERY, { login: USER, from: new Date(Date.now() - 364 * 864e5).toISOString() });
+  const now = new Date();
+  const thisYear = now.getUTCFullYear();
+  const first = await gql(QUERY, { login: USER, from: `${thisYear}-01-01T00:00:00Z`, to: now.toISOString() });
   const user = first.user;
   const createdYear = new Date(user.createdAt).getUTCFullYear();
-  const thisYear = new Date().getUTCFullYear();
 
   const days = new Map();
   const addDays = (collection) => {
@@ -123,7 +129,7 @@ async function fetchAll() {
 
   for (let y = createdYear; y < thisYear; y++) {
     try {
-      const past = await gql(QUERY, { login: USER, from: `${y}-01-01T00:00:00Z` });
+      const past = await gql(QUERY, { login: USER, from: `${y}-01-01T00:00:00Z`, to: `${y}-12-31T23:59:59Z` });
       addDays(past.user.contributionsCollection);
       totals.commits += past.user.contributionsCollection.totalCommitContributions;
       totals.prs += past.user.contributionsCollection.totalPullRequestContributions;
@@ -236,6 +242,9 @@ const baseCss = `
   .pulse { animation: pulse 3s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }`;
 
+// The cards are a snapshot rebuilt every few hours, so they say when, not "LIVE".
+const STAMP = `UPDATED ${fmtDate(new Date().toISOString().slice(0, 10)).toUpperCase()}`;
+
 const frame = (id, w, h, title) => `
   <rect width="${w}" height="${h}" rx="20" fill="url(#${id}-bg)"/>
   <rect width="${w}" height="${h}" rx="20" fill="url(#${id}-grid)"/>
@@ -243,7 +252,7 @@ const frame = (id, w, h, title) => `
   <rect x="24" y="26" width="4" height="16" rx="2" fill="url(#${id}-accent)"/>
   <text class="h" x="40" y="40">${esc(title)}</text>
   <circle class="pulse" cx="${w - 30}" cy="34" r="4" fill="${C.green}"/>
-  <text class="lbl" x="${w - 44}" y="38" text-anchor="end">LIVE</text>`;
+  <text class="lbl" x="${w - 44}" y="38" text-anchor="end" style="font-size:10px;letter-spacing:.5px">${STAMP}</text>`;
 
 /* ── card 1 · headline stats ─────────────────────────────────────────────── */
 function statsCard(d) {
