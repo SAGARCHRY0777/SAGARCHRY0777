@@ -158,6 +158,17 @@ A **depth reference for distributed systems** — 123 pages across 21 sections, 
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+#### 🎛️ [llm-finetune-lab](https://github.com/SAGARCHRY0777/llm-finetune-lab)
+**QLoRA fine‑tuning** of Qwen2.5‑3B on a single 8 GB consumer GPU — with the baseline evaluated first, so the result means something.
+
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" /> <img src="https://img.shields.io/badge/QLoRA-0b1020?style=flat-square" alt="QLoRA" /> <img src="https://img.shields.io/badge/Qwen2.5--3B-0b1020?style=flat-square" alt="Qwen2.5-3B" /> <img src="https://img.shields.io/badge/8_GB_GPU-22d3ee?style=flat-square&labelColor=0b1020" alt="8 GB GPU" />
+
+</td>
+<td width="50%" valign="top"></td>
+</tr>
 </table>
 
 ### 📚 Handbooks — 136 pages, every one with a live simulation
