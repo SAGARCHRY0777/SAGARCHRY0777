@@ -42,7 +42,7 @@ My work lives where **industrial IT‑OT pipelines, generative AI and production
 - 🧠 **GenAI in production** — RAG over technical test reports (LangChain · ChromaDB · rerankers) and agentic natural‑language‑to‑SQL workflows with LangGraph
 - 🔭 **Building** — `inferno`: distributed ML inference (FastAPI · Redis Streams · dynamic batching · KEDA autoscaling)
 - 📈 **Deep learning** — LSTM time‑series for anomaly detection and predictive maintenance; LiDAR + camera fusion and 3D object detection on KITTI
-- ⚙️ **MLOps** — Docker + Kubernetes (KEDA autoscaling), CI/CD with GitHub Actions, Prometheus + OpenTelemetry, eval regression gates in CI
+- ⚙️ **MLOps** — Docker, CI/CD with GitHub Actions, eval regression gates in CI; in `inferno`: Prometheus metrics, OpenTelemetry tracing and Kubernetes + KEDA manifests
 - 🌱 **Learning** — distributed systems depth, model‑serving internals, and the maths under all of it
 - 👯 **Open to collaborate on** — production AI systems, industrial/IIoT and GenAI platforms
 - 💬 **Ask me about** — RAG pipelines, sensor calibration, and shipping models that don't fall over in prod
