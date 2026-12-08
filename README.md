@@ -39,7 +39,7 @@
 My work lives where **industrial IT‑OT pipelines, generative AI and production MLOps** meet.
 
 - 🏭 **Industrial AI** — end‑to‑end IT‑OT pipelines ingesting high‑frequency engine/plant sensor data over raw TCP/IP, streamed to live dashboards over WebSockets
-- 🧠 **GenAI in production** — RAG over technical test reports (LangChain · ChromaDB · rerankers) and agentic natural‑language‑to‑SQL workflows with LangGraph and MCP
+- 🧠 **GenAI in production** — RAG over technical test reports (LangChain · ChromaDB · rerankers) and agentic natural‑language‑to‑SQL workflows with LangGraph
 - 🔭 **Building** — `inferno`: distributed ML inference (FastAPI · Redis Streams · dynamic batching · KEDA autoscaling)
 - 📈 **Deep learning** — LSTM time‑series for anomaly detection and predictive maintenance; LiDAR + camera fusion and 3D object detection on KITTI
 - ⚙️ **MLOps** — Docker + Kubernetes (KEDA autoscaling), CI/CD with GitHub Actions, Prometheus + OpenTelemetry, eval regression gates in CI
@@ -84,8 +84,7 @@ My work lives where **industrial IT‑OT pipelines, generative AI and production
 <tr>
 <td align="right"><b>Backend · MLOps</b></td>
 <td>
-<img src="https://skillicons.dev/icons?i=fastapi,django,flask,docker,kubernetes,githubactions,git&theme=dark" alt="FastAPI, Django, Flask, Docker, Kubernetes, GitHub Actions, Git" /><br/>
-<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" />
+<img src="https://skillicons.dev/icons?i=fastapi,docker,kubernetes,githubactions,git&theme=dark" alt="FastAPI, Docker, Kubernetes, GitHub Actions, Git" />
 </td>
 </tr>
 <tr>
