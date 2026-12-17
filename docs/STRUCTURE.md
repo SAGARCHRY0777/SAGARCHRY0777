@@ -61,13 +61,10 @@ Open `dist/*.svg` in a browser to see them exactly as GitHub will render them.
 | Want to change… | Edit |
 |---|---|
 | Name / tagline / chips in the banner | `assets/hero.svg` — text lives near the bottom under `<!-- headline -->` and `<!-- chips -->` |
-| Typing lines under the banner | `README.md` → the `readme-typing-svg` URL, `lines=` param (`;` separates lines, `+` = space) |
-| About-me bullets | `README.md` → **About Me** table, left cell |
-| Skill icons | `README.md` → **Tech Arsenal**; icon IDs → <https://skillicons.dev> |
-| Extra badges | shields.io: `https://img.shields.io/badge/<label>-<hex>?style=flat-square&logo=<simple-icons-slug>` |
-| Featured projects | `README.md` → **Featured Projects** table (6 cards, 2 per row) |
-| Roadmap | `README.md` → **2026 Roadmap** table |
-| Social links | `README.md` → **Let's Connect** |
+| Intro paragraph | `README.md` → the bold line under the banner |
+| Projects | `README.md` → **Projects**: link, one picture from that repo, two sentences with a measured result, tools |
+| Skills | `README.md` → **Tools I use** |
+| Contact links | `README.md` → the line above **Projects** |
 | Stat-card design, colours, which numbers show | `.github/scripts/generate-stats.mjs` — palette in the `C` object, one function per card (`statsCard`, `languagesCard`, `calendarCard`) |
 | How often stats refresh | `.github/workflows/stats.yml` — the `cron` line |
 | Snake colours | `.github/workflows/snake.yml` — `color_snake`, `color_dots` |
