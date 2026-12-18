@@ -7,3 +7,7 @@ Thumbs.db
 .DS_Store
 .vscode/
 node_modules/
+
+# left behind by the banner redraw steps in docs/STRUCTURE.md
+package/
+*.tgz

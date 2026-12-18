@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # 📊 Profile Stat Cards
 # Runs .github/scripts/generate-stats.mjs, which queries the GitHub GraphQL API
-# with the built-in GITHUB_TOKEN and renders SVG cards matching the hero design,
+# with the built-in GITHUB_TOKEN and renders SVG cards in the banner's palette,
 # then publishes them to the `metrics` branch. README embeds:
 #   .../SAGARCHRY0777/metrics/stats.svg
 #   .../SAGARCHRY0777/metrics/languages.svg

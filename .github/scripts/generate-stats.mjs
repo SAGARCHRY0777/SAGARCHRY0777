@@ -4,7 +4,7 @@
  *
  * Queries the GitHub GraphQL API with the workflow's built-in GITHUB_TOKEN
  * (no personal access token needed — every field below is public data) and
- * renders SVG cards that match the profile's hero design.
+ * renders SVG cards in the profile banner's palette.
  *
  *   node generate-stats.mjs            # live data  (needs GITHUB_TOKEN + GH_USER)
  *   node generate-stats.mjs --mock     # fixture data, for local visual checks
@@ -21,21 +21,24 @@ const USER = process.env.GH_USER || "SAGARCHRY0777";
 const TOKEN = process.env.GITHUB_TOKEN;
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../../dist");
 
-/* ── palette (kept in sync with assets/hero.svg) ─────────────────────────── */
+/* ── palette (kept in sync with assets/banner.py) ───────────────────────── */
 const C = {
-  bg: "#0b1020",
-  bgDeep: "#05070f",
-  panel: "#0f172a",
-  stroke: "#1e293b",
-  cyan: "#22d3ee",
-  indigo: "#818cf8",
-  violet: "#a78bfa",
-  pink: "#f472b6",
-  green: "#34d399",
-  text: "#e2e8f0",
-  dim: "#9fb3c8",
-  faint: "#64748b",
+  // same palette as assets/banner.py: calm blues, one amber for the thing worth noticing
+  bg: "#0f2136",
+  bgDeep: "#0b1a2c",
+  panel: "#132a44",
+  stroke: "#1e3450",
+  cyan: "#5b97f0",
+  indigo: "#2fb39c",
+  violet: "#8fb3e8",
+  pink: "#d38c24",
+  green: "#2fb39c",
+  text: "#e6edf5",
+  dim: "#9aabbf",
+  faint: "#6b7d93",
 };
+// calendar shades, light to dark activity; the legend reads the same list
+const HEAT = ["#1d3d66", "#2a5a97", "#3f7bd0", "#6aa5ff"];
 const SERIES = [C.cyan, C.indigo, C.violet, C.pink, "#34d399", "#fbbf24", "#fb7185", "#38bdf8"];
 const FONT_UI = `"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif`;
 const FONT_MONO = `"JetBrains Mono","Fira Code",Consolas,"Courier New",monospace`;
@@ -128,15 +131,12 @@ async function fetchAll() {
   };
 
   for (let y = createdYear; y < thisYear; y++) {
-    try {
-      const past = await gql(QUERY, { login: USER, from: `${y}-01-01T00:00:00Z`, to: `${y}-12-31T23:59:59Z` });
-      addDays(past.user.contributionsCollection);
-      totals.commits += past.user.contributionsCollection.totalCommitContributions;
-      totals.prs += past.user.contributionsCollection.totalPullRequestContributions;
-      totals.issues += past.user.contributionsCollection.totalIssueContributions;
-    } catch (e) {
-      console.warn(`  ! skipped ${y}: ${e.message}`);
-    }
+    // no try/catch: a failed year must fail the run, not publish an undercounted card
+    const past = await gql(QUERY, { login: USER, from: `${y}-01-01T00:00:00Z`, to: `${y}-12-31T23:59:59Z` });
+    addDays(past.user.contributionsCollection);
+    totals.commits += past.user.contributionsCollection.totalCommitContributions;
+    totals.prs += past.user.contributionsCollection.totalPullRequestContributions;
+    totals.issues += past.user.contributionsCollection.totalIssueContributions;
   }
   return { user, days, totals };
 }
@@ -219,10 +219,10 @@ function languages(nodes) {
 const defs = (id) => `
   <defs>
     <linearGradient id="${id}-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${C.bgDeep}"/><stop offset="60%" stop-color="${C.bg}"/><stop offset="100%" stop-color="#140b2e"/>
+      <stop offset="0%" stop-color="${C.bgDeep}"/><stop offset="60%" stop-color="${C.bg}"/><stop offset="100%" stop-color="${C.bgDeep}"/>
     </linearGradient>
     <linearGradient id="${id}-accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="${C.cyan}"/><stop offset="50%" stop-color="${C.indigo}"/><stop offset="100%" stop-color="${C.pink}"/>
+      <stop offset="0%" stop-color="${C.cyan}"/><stop offset="50%" stop-color="${C.indigo}"/><stop offset="100%" stop-color="${C.indigo}"/>
     </linearGradient>
     <pattern id="${id}-grid" width="32" height="32" patternUnits="userSpaceOnUse">
       <path d="M32 0H0V32" fill="none" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/>
@@ -357,7 +357,7 @@ function calendarCard(d) {
   const shade = (n) => {
     if (!n) return { fill: C.panel, op: 0.85 };
     const t = Math.min(1, Math.log1p(n) / Math.log1p(max));
-    const stops = ["#0e7490", "#0891b2", "#22d3ee", "#67e8f9"];
+    const stops = HEAT;
     return { fill: stops[Math.min(stops.length - 1, Math.floor(t * stops.length))], op: 1 };
   };
 
@@ -390,7 +390,7 @@ function calendarCard(d) {
   const dayLabels = ["MON", "WED", "FRI"].map((l, i) => `<text class="lbl" x="${originX - 10}" y="${originY + (1 + i * 2) * (CELL + GAP) + 9}" text-anchor="end" style="font-size:9px">${l}</text>`).join("");
 
   const legendX = W - 168;
-  const legendCells = [C.panel, "#0e7490", "#0891b2", "#22d3ee", "#67e8f9"]
+  const legendCells = [C.panel, ...HEAT]
     .map((c, i) => `<rect x="${legendX + 34 + i * 15}" y="${H - 30}" width="${CELL}" height="${CELL}" rx="2.5" fill="${c}"/>`)
     .join("");
 

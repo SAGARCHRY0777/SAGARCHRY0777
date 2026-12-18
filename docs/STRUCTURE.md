@@ -1,120 +1,122 @@
-# 🗂️ Profile repo — structure & maintenance guide
+# Profile repo: structure and maintenance
 
 This repository is the GitHub **profile README** for `SAGARCHRY0777`.
 Everything visible on <https://github.com/SAGARCHRY0777> comes from here.
 
+**Goal:** a hiring manager understands in one screen what Sagar builds, sees one measured
+result per project, and can click through to code that backs it.
+
 ```
 SAGARCHRY0777/
-├── README.md                     ← the profile page (edit this for content)
-├── assets/                       ← hand-made animated SVGs (no external deps, fast)
-│   ├── hero.svg                  ← animated hero banner (name, chips, orbs, HUD)
-│   ├── neural.svg                ← animated neural-net illustration (About section)
-│   └── divider.svg               ← animated gradient section divider
+├── README.md                     the profile page
+├── assets/
+│   ├── banner.py                 draws the two banners below
+│   ├── banner-light.svg          header for GitHub's light theme
+│   └── banner-dark.svg           header for GitHub's dark theme
 ├── .github/
+│   ├── dependabot.yml            keeps the workflow actions up to date
 │   ├── scripts/
-│   │   └── generate-stats.mjs    ← renders the stat cards (no npm dependencies)
+│   │   └── generate-stats.mjs    draws the stat cards (no npm dependencies)
 │   └── workflows/
-│       ├── snake.yml             ← 🐍 contribution snake → branch `output`
-│       └── stats.yml             ← 📊 stat cards         → branch `metrics`
+│       ├── snake.yml             contribution snake  → branch `output`
+│       └── stats.yml             stat cards          → branch `metrics`
 └── docs/
-    └── STRUCTURE.md              ← this file
+    └── STRUCTURE.md              this file
 ```
 
-Generated artifacts live on **separate branches** so `main` never gets noisy bot commits:
+Generated files live on **separate branches**, so `main` never gets bot commits:
 
 | Branch    | Written by   | Files                                        |
 |-----------|--------------|----------------------------------------------|
 | `output`  | `snake.yml`  | `snake.svg`, `snake-dark.svg`, `snake.gif`   |
 | `metrics` | `stats.yml`  | `stats.svg`, `calendar.svg`, `languages.svg`, `rhythm.svg` |
 
+The README shows `stats.svg`, `calendar.svg` and the snake, folded under "GitHub activity".
+
 ---
 
-## 🚀 First-time setup (do once after pushing)
+## Setup
 
-1. **Push `main`.** Both workflows also trigger on push, so they start immediately.
-2. **Snake** — needs nothing. Check *Actions → 🐍 Contribution Snake*. When green, the
-   `output` branch exists and the snake shows on the profile.
-3. **Stat cards** — needs nothing either. `generate-stats.mjs` uses the built-in
-   `GITHUB_TOKEN`, which can read all the public data the cards show. **No personal
-   access token is required.**
-4. Until each workflow's first successful run, its image shows as broken on the
-   profile — that is expected and clears itself.
+Both workflows run on a schedule and on push, and need no secrets: `generate-stats.mjs`
+uses the built-in `GITHUB_TOKEN`. Each workflow asks for `contents: write` itself, so the
+repository's default workflow permission (read) does not need changing. Until a workflow's
+first green run, its image shows as broken on the profile.
 
-### Previewing the stat cards locally
-
-The generator has a mock mode, so you can iterate on the design without a token:
+Preview the cards without a token:
 
 ```bash
-node .github/scripts/generate-stats.mjs --mock   # writes dist/*.svg with fixture data
+node .github/scripts/generate-stats.mjs --mock   # writes dist/*.svg (git-ignored)
 ```
-
-Open `dist/*.svg` in a browser to see them exactly as GitHub will render them.
-`dist/` is gitignored — only the workflow publishes it, to the `metrics` branch.
-
-> Workflows need *Settings → Actions → General → Workflow permissions* set to
-> **Read and write permissions** (the default for personal repos).
 
 ---
 
-## ✏️ Editing guide
+## Editing guide
 
-| Want to change… | Edit |
+| Want to change | Edit |
 |---|---|
-| Name / tagline / chips in the banner | `assets/hero.svg` — text lives near the bottom under `<!-- headline -->` and `<!-- chips -->` |
-| Intro paragraph | `README.md` → the bold line under the banner |
-| Projects | `README.md` → **Projects**: link, one picture from that repo, two sentences with a measured result, tools |
+| Name, role line or legend in the banner | `NAME`, `ROLE`, `LEGEND` in `assets/banner.py`, then run it (below) |
+| Intro paragraph | `README.md`, the bold line under the banner |
+| Projects | `README.md` → **Projects**: link, one sentence with the measured result, a picture from that repo (light and dark), tools |
 | Skills | `README.md` → **Tools I use** |
-| Contact links | `README.md` → the line above **Projects** |
-| Stat-card design, colours, which numbers show | `.github/scripts/generate-stats.mjs` — palette in the `C` object, one function per card (`statsCard`, `languagesCard`, `calendarCard`) |
-| How often stats refresh | `.github/workflows/stats.yml` — the `cron` line |
-| Snake colours | `.github/workflows/snake.yml` — `color_snake`, `color_dots` |
+| Contact links | `README.md`, the line above **Projects** |
+| Stat-card colours or numbers | `.github/scripts/generate-stats.mjs`: palette in `C` and `HEAT`, one function per card |
+| How often stats refresh | `.github/workflows/stats.yml`, the `cron` line |
+| Snake colours | `.github/workflows/snake.yml`, `color_snake` and `color_dots` |
 
-### Palette (keep it consistent)
+Redraw the banners (IBM Plex Sans is embedded as a subset, under the SIL Open Font License):
 
-| Token   | Hex       | Used for                       |
-|---------|-----------|--------------------------------|
-| cyan    | `#22d3ee` | primary accent, links, rings   |
-| indigo  | `#818cf8` | gradient mid, secondary badges |
-| violet  | `#a78bfa` | orbs, chip borders             |
-| pink    | `#f472b6` | gradient end, highlights       |
-| ink     | `#0b1020` | dark backgrounds, badge labels |
-| slate   | `#9fb3c8` | body text on dark              |
+```powershell
+pip install fonttools
+npm pack @fontsource/ibm-plex-sans; tar -xzf (Get-Item fontsource-ibm-plex-sans-*.tgz)
+python assets/banner.py package/files
+```
 
-### Previewing locally
+### Palette
 
-* SVGs: open `assets/*.svg` directly in a browser (animations run there exactly as on GitHub).
-* README: use the VS Code Markdown preview, or push to a branch and view it on GitHub —
-  GitHub's sanitizer strips `<style>` in Markdown, so only inline HTML attributes
-  (`align`, `width`, `valign`) and `<picture>` dark/light switching are relied on.
+Calm blues for everything normal and one amber for the thing worth noticing, the way
+industrial control screens keep colour for alarms. Every colour pair was checked for
+colour-blind separation and contrast against its background.
 
-### Why these stat services and not the popular ones?
+| Role | Light | Dark |
+|---|---|---|
+| Background | `#f4f7fb` | `#0f2136` |
+| Text | `#14263b` | `#e6edf5` |
+| Secondary text | `#566579` | `#9aabbf` |
+| Signal blue | `#2563c9` | `#5b97f0` |
+| Normal range, teal | `#0f8f7e` | `#2fb39c` |
+| Alarm, amber | `#b8740a` | `#d38c24` |
 
-Measured 2026-08-26 — GitHub proxies every README image through **camo**, which gives up
-after a few seconds, so a slow service renders as a broken image even when it eventually
-returns 200:
+Project charts come from their own repos and already follow GitHub's light and dark page
+colours (`*-dark.png`).
+
+### Previewing the README
+
+GitHub's sanitizer strips `<style>`, so only HTML attributes (`width`) and `<picture>`
+light/dark switching are relied on. The truest preview is GitHub's own renderer:
+
+```powershell
+gh api -X POST markdown -F text=@README.md -f mode=gfm -f context=SAGARCHRY0777/SAGARCHRY0777 > preview.html
+```
+
+### Why the stat cards are drawn here, not by a public service
+
+Measured 2026-08-26. GitHub proxies every README image through **camo**, which gives up
+after a few seconds, so a slow service renders as a broken image even when it returns 200:
 
 | Service | Result | Verdict |
 |---|---|---|
-| `github-readme-stats.vercel.app` | `503` | rate-limited — avoid |
-| `github-readme-activity-graph.vercel.app` | `402` | hosting paused — avoid |
-| `github-profile-trophy.vercel.app` | `402` | hosting paused — avoid |
-| `github-readme-streak-stats.herokuapp.com` | dead | Heroku free tier gone — avoid |
-| `streak-stats.demolab.com` | 200 but **17–25 s** | too slow for camo — avoid |
-| `lowlighter/metrics` action | fails on `GITHUB_TOKEN` | needs a PAT — replaced |
-| `github-profile-summary-cards.vercel.app` | 200 in 0.1–1.2 s | fine, but off-theme — replaced |
-| `skillicons.dev`, `img.shields.io`, `komarev.com`, `readme-typing-svg` | 200, fast | ✅ used |
+| `github-readme-stats.vercel.app` | `503` | rate-limited |
+| `github-readme-activity-graph.vercel.app` | `402` | hosting paused |
+| `github-profile-trophy.vercel.app` | `402` | hosting paused |
+| `github-readme-streak-stats.herokuapp.com` | dead | Heroku free tier gone |
+| `streak-stats.demolab.com` | 200 but **17–25 s** | too slow for camo |
+| `lowlighter/metrics` action | fails on `GITHUB_TOKEN` | needs a personal token |
 
-**Every stat card is self-generated** by `generate-stats.mjs` into the `metrics` branch and
-served from `raw.githubusercontent.com`: no rate limits, no third party that can go
-402/503, and the design matches `assets/hero.svg` exactly. Specifically:
+`generate-stats.mjs` writes every card to the `metrics` branch, served from
+`raw.githubusercontent.com`: no rate limits and no third party to go 402 or 503. A failed
+API call fails the run, so a card with undercounted totals is never published.
 
-* `stats.svg` — replaces `github-readme-stats` **and** the streak card (current + longest
-  streak are tiles on it).
-* `calendar.svg` — replaces the dead `github-readme-activity-graph`.
-* `languages.svg` — replaces the `top-langs` card.
-* `rhythm.svg` — replaces the `productive-time` card, computed from the same calendar data.
-
-If you re-add any external card, time it first:
+If you re-add an external card, time it first:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code} in %{time_total}s\n" "<url>"
@@ -122,12 +124,12 @@ curl -s -o /dev/null -w "%{http_code} in %{time_total}s\n" "<url>"
 
 ---
 
-## 🔄 Daily git workflow
+## Daily workflow
 
 ```bash
 git pull            # bots only write to `output` / `metrics`, so main stays conflict-free
 # edit README.md / assets
 git add -A
-git commit -m "feat(profile): ..."
+git commit -m "Describe the change"
 git push
 ```
