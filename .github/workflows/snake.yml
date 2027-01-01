@@ -37,7 +37,7 @@ jobs:
             dist/snake.gif?color_snake=#5b97f0&color_dots=#161b22,#1b3352,#24518a,#3a76c9,#5b97f0
 
       - name: Publish to `output` branch
-        uses: crazy-max/ghaction-github-pages@df5cc2bfa78282ded844b354faee141f06b41865  # v4
+        uses: crazy-max/ghaction-github-pages@80cf0dddcbee30a0e5f9da6af0402c3aef8d1856  # v5.1.0
         with:
           target_branch: output
           build_dir: dist
